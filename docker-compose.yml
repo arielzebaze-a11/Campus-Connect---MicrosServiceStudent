@@ -102,6 +102,31 @@ services:
       retries: 10
       start_period: 25s
 
+  student-service:
+    build:
+      context: ../student-service
+    container_name: campus-student-service
+    ports:
+      - "127.0.0.1:8002:8002"
+    environment:
+      PORT: 8002
+      DATABASE_URL: postgresql://campus_student:student_password_dev@postgres-student:5432/student_db?schema=public
+      EUREKA_HOST: eureka-server
+      CONFIG_SERVER_URL: http://config-server:8888
+      KAFKA_BROKERS: kafka:29092
+      JWT_SECRET: "CampusConnectSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026"
+    networks:
+      - campus-net
+    depends_on:
+      postgres-student:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      config-server:
+        condition: service_healthy
+
 volumes:
   campus-postgres-auth-data:
   campus-postgres-student-data:

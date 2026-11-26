@@ -1,0 +1,27 @@
+{
+  "name": "student-service",
+  "version": "1.0.0",
+  "description": "Microservice de gestion des etudiants - CampusConnect",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "axios": "^1.21.1",
+    "dotenv": "^18.0.10",
+    "eureka-js-client": "^4.5.0",
+    "fastify": "^5.12.8",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.23.1",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.5"
+  }
+}

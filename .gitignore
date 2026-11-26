@@ -14,3 +14,13 @@ bin/
 *.iml
 audit_campusconnect.txt
 campusconnect-infra-all.txt
+
+cat << 'EOF' >> .gitignore
+
+# Node.js / Microservices
+node_modules/
+.env
+coverage/
+.DS_Store
+target/
+EOF
