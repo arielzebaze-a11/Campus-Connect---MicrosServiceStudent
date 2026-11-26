@@ -23,8 +23,6 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Le premier build est long (téléchargement de Maven et des dépendances). Ensuite, attendez environ 1 minute puis vérifiez :
-
 ```bash
 docker compose ps                                   # tout doit être "healthy"
 curl -s http://localhost:8888/auth-service/dev,docker   # JSON avec les propriétés d'auth-service
@@ -41,9 +39,8 @@ docker compose down                      # arrêter (données conservées)
 docker compose down -v                   # arrêter ET effacer les bases et Kafka
 ```
 
-## 2. Variables (`.env`)
+## 2. Variables 
 
-`.env` n'est jamais commité. Seul `.env.example` l'est. Vous n'avez normalement **rien à changer**. Si un port est déjà pris sur votre machine, modifiez-le dans `.env` :
 
 | Variable | Défaut | Usage |
 |---|---|---|
@@ -53,9 +50,6 @@ docker compose down -v                   # arrêter ET effacer les bases et Kafk
 | `CONFIG_SERVER_PORT` | 8888 | Port hôte du Config Server |
 | `POSTGRES_*_DB`, `_USER`, `_PASSWORD` | voir `.env.example` | Identifiants de dev |
 
-> ⚠️ **Ne changez pas les identifiants de bases** sauf nécessité. Postgres ne les applique qu'à la **première** création du volume (pour les changer ensuite : `docker compose down -v`), et `config-repo/` utilise les mêmes valeurs par défaut.
->
-> Si vous changez un **port**, mettez la même variable d'environnement (ex. `POSTGRES_AUTH_PORT=5435`) dans la configuration de lancement de votre service, sinon il continuera à viser le port par défaut.
 
 ## 3. Brancher son service
 
@@ -86,19 +80,17 @@ Les autres services (course, enrollment, payment, notification…) suivent la m�
 
 Versions à utiliser (alignées sur le socle) : Spring Boot **3.3.5**, Spring Cloud **2023.0.3**. Le gateway utilise en plus `spring-cloud-starter-gateway` et `spring-cloud-starter-loadbalancer`.
 
-### `application.yml` de votre service (le seul fichier à écrire)
+### `application.yml` de votre service
 
 ```yaml
 spring:
   application:
-    name: auth-service            # voir tableau ci-dessus
+    name: auth-service            
   config:
     import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
 ```
-
-Le port, la datasource, Eureka et Kafka viennent du Config Server. Ne les redéfinissez pas dans votre service.
 
 ### Deux façons de lancer son service
 
@@ -108,8 +100,6 @@ Le port, la datasource, Eureka et Kafka viennent du Config Server. Ne les redéf
 | **Dans un conteneur** | `dev,docker` | `http://config-server:8888` | `eureka-server:8761` | `kafka:29092` | `postgres-auth:5432` / `postgres-student:5432` |
 
 L'ordre `dev,docker` compte : le dernier profil l'emporte, donc `docker` remplace les adresses `localhost` de `dev`.
-
-> ⚠️ **Ne mélangez pas** les deux modes entre services qui s'appellent. Un service lancé depuis l'IDE s'enregistre dans Eureka avec l'adresse de votre machine, qu'un gateway tournant dans Docker ne peut pas joindre. Tout dans l'IDE, ou tout dans Docker.
 
 ### Lancer son service dans Docker
 
@@ -143,7 +133,6 @@ networks:
 - `/auth/**` → `lb://auth-service`
 - `/students/**` → `lb://student-service`
 
-Le chemin est transmis **tel quel** : les contrôleurs de `auth-service` doivent donc être sous `/auth/...` et ceux de `student-service` sous `/students/...`. Pour ajouter une route, éditez `config-repo/gateway-dev.yml` (voir section suivante).
 
 ## 4. Modifier la configuration partagée
 
@@ -152,8 +141,6 @@ Le Config Server lit directement les fichiers de `config-repo/` (monté en lectu
 1. Éditez le fichier dans `config-repo/`.
 2. Redémarrez le service concerné pour qu'il relise sa configuration.
 3. Commitez et poussez : `config-repo/` fait partie de ce dépôt, tout le monde doit avoir la même version.
-
-Annoncez toute modification de `config-repo/` à l'équipe.
 
 Structure :
 
@@ -165,25 +152,6 @@ config-repo/
 └── <service>-docker.yml       # config propre à un service (conteneur)
 ```
 
-## 5. Dépannage
-
-| Symptôme | Cause probable | Solution |
-|---|---|---|
-| `bind: address already in use` | Port déjà utilisé sur votre machine | Changez le port dans `.env`, puis `docker compose up -d` |
-| `curl localhost:8888/...` ne répond pas | Config Server encore en démarrage | Attendez 30 à 60 s, `docker compose ps` doit afficher `healthy` |
-| Un service démarre sans sa config (port 8080 par défaut) | `spring.application.name` incorrect ou Config Server injoignable | Vérifiez le nom exact du tableau §3 et testez `curl localhost:8888/<nom>/dev` |
-| `password authentication failed` | Mot de passe modifié après la première initialisation du volume | `docker compose down -v` puis relancer |
-| Service absent d'Eureka | Dépendance `eureka-client` manquante, ou profil `dev,docker` oublié dans un conteneur | Vérifiez la dépendance et le profil actif |
-| Kafka : `Connection to node -1 could not be established` | Mauvaise adresse selon le mode | IDE : `localhost:9092`, conteneur : `kafka:29092` (venant du profil `docker`) |
-| Le build Docker échoue | Pas de connexion pour télécharger Maven | Relancez avec `docker compose build --no-cache` une fois en ligne |
-
-## 6. Décisions et limites connues
-
-- **Java 21** est utilisé par les deux serveurs du socle (alors que le sujet mentionne Java 17). À confirmer en équipe. Le choix s'applique à tous les services.
-- Les identifiants de bases sont des valeurs de **développement** uniquement. Ne jamais les réutiliser ailleurs.
-- Les services applicatifs (auth, student, gateway…) ne sont **pas** dans ce dépôt : chacun vit dans son propre dépôt et rejoint le réseau `campus-net`.
-- Les images Docker sont construites en local (build Maven dans l'image, aucun `.jar` n'est commité).
-
 ## 7. Contenu du dépôt
 
 ```
@@ -194,20 +162,6 @@ campusconnect-infra/
 ├── config-server/         # Spring Cloud Config Server (Dockerfile + sources)
 └── eureka-server/         # Netflix Eureka Server (Dockerfile + sources)
 ```
-
-Contact : membre 1 (infrastructure).
-
-
-
-
-
-
-
-
-
-
-
-
 
 ### Checklist rapide pour `auth-service` et `student-service`
 
