@@ -1,4 +1,4 @@
-require('dotenv').config();
+try { require('dotenv').config(); } catch (_) {}
 const app = require('./app');
 const { registerWithEureka } = require('./config/eureka');
 const { startKafkaConsumer } = require('./config/kafka');

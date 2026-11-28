@@ -1,17 +1,20 @@
 const { Eureka } = require('eureka-js-client');
 
 function registerWithEureka(port) {
+  const host = process.env.INSTANCE_HOST || process.env.HOSTNAME || 'localhost';
+
   const client = new Eureka({
     instance: {
       app: 'STUDENT-SERVICE',
-      hostName: process.env.HOSTNAME || 'localhost',
-      ipAddr: '127.0.0.1',
-      statusPageUrl: `http://localhost:${port}/health`,
+      hostName: host,
+      ipAddr: host,
+      statusPageUrl: `http://${host}:${port}/health`,
       port: {
         '$': port,
         '@enabled': 'true',
       },
       vipAddress: 'student-service',
+      secureVipAddress: 'student-service',
       dataCenterInfo: {
         '@class': 'com.netflix.appinfo.InstanceInfo$DefaultDataCenterInfo',
         name: 'MyOwn',

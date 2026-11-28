@@ -2,6 +2,9 @@ async function verifyAuth(request, reply) {
   try {
     if (request.headers.authorization) {
       await request.jwtVerify();
+      if (!request.user.user_id) {
+        request.user.user_id = request.user.userId || request.user.sub;
+      }
       return;
     }
 
