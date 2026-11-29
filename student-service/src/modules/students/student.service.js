@@ -46,7 +46,8 @@ class StudentService {
     const student = await this.getStudentById(studentsId);
 
     // Fragment opt du diagramme de séquence : vérifier que le user_id du JWT correspond au profil (sauf ADMIN)
-    if (requester && requester.role !== 'ADMINISTRATEUR' && student.user_id !== requester.user_id) {
+    const isAdmin = ['ADMINISTRATEUR', 'ADMIN'].includes(requester?.role);
+    if (requester && !isAdmin && student.user_id !== requester.user_id) {
       const error = new Error('Accès refusé : vous ne pouvez modifier que votre propre profil');
       error.statusCode = 403;
       throw error;

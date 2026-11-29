@@ -7,7 +7,7 @@ fastify.register(cors, { origin: '*' });
 fastify.register(jwt, { secret: process.env.JWT_SECRET || 'campusconnect_secret_key_dev' });
 
 fastify.get('/health', async () => ({ status: 'UP', service: 'student-service' }));
-fastify.register(studentRoutes, { prefix: '/api/students' });
+fastify.register(studentRoutes, { prefix: '/students' });
 
 // Gestion centralisée des erreurs métier
 fastify.setErrorHandler((error, request, reply) => {
