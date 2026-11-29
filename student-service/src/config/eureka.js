@@ -2,16 +2,25 @@ const { Eureka } = require('eureka-js-client');
 
 function registerWithEureka(port) {
   const host = process.env.INSTANCE_HOST || process.env.HOSTNAME || 'localhost';
+  const instanceProtocol = process.env.INSTANCE_PROTOCOL || (host.endsWith('.onrender.com') ? 'https' : 'http');
+  const eurekaPort = Number(process.env.EUREKA_PORT) || 8761;
+  const eurekaSsl = process.env.EUREKA_SSL === 'true' || eurekaPort === 443;
 
   const client = new Eureka({
     instance: {
       app: 'STUDENT-SERVICE',
       hostName: host,
       ipAddr: host,
-      statusPageUrl: `http://${host}:${port}/health`,
+      statusPageUrl: `${instanceProtocol}://${host}/health`,
+      healthCheckUrl: `${instanceProtocol}://${host}/health`,
+      homePageUrl: `${instanceProtocol}://${host}/`,
       port: {
-        '$': port,
-        '@enabled': 'true',
+        '$': instanceProtocol === 'https' ? 443 : port,
+        '@enabled': instanceProtocol !== 'https',
+      },
+      securePort: {
+        '$': 443,
+        '@enabled': instanceProtocol === 'https',
       },
       vipAddress: 'student-service',
       secureVipAddress: 'student-service',
@@ -22,7 +31,8 @@ function registerWithEureka(port) {
     },
     eureka: {
       host: process.env.EUREKA_HOST || 'localhost',
-      port: Number(process.env.EUREKA_PORT) || 8761,
+      port: eurekaPort,
+      ssl: eurekaSsl,
       servicePath: '/eureka/apps/',
       maxRetries: 3,
     },
