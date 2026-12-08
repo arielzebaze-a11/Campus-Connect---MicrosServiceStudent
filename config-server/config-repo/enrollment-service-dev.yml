@@ -1,0 +1,8 @@
+server:
+  port: 8004
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_ENROLLMENT_PORT:5436}/${POSTGRES_ENROLLMENT_DB:enrollment_db}
+    username: ${POSTGRES_ENROLLMENT_USER:campus_enrollment}
+    password: ${POSTGRES_ENROLLMENT_PASSWORD:enrollment_password_dev}
