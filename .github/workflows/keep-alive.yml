@@ -13,9 +13,9 @@ jobs:
       - name: Wake all Render services in parallel
         run: |
           curl -s -m 60 -o /dev/null "https://campusconnect-eureka-server.onrender.com/actuator/health" &
-          curl -s -m 60 -o /dev/null "https://campusconnect-gateway.onrender.com/actuator/health" &
+          curl -s -m 60 -o /dev/null "https://campusconnect-gateway-h7m3.onrender.com/actuator/health" &
           curl -s -m 60 -o /dev/null "https://campusconnect-auth-service.onrender.com/health" &
           curl -s -m 60 -o /dev/null "https://campusconnect-student-service-6n48.onrender.com/health" &
-          curl -s -m 60 -o /dev/null "https://campusconnect-course-service.onrender.com/health" &
+          curl -s -m 60 -o /dev/null "https://campusconnect-course-service-uyhh.onrender.com/health" &
           curl -s -m 60 -o /dev/null "https://campusconnect-enrollment-service.onrender.com/health" &
           wait
